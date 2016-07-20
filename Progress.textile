@@ -1,0 +1,16 @@
+Update：
+
+***
+
+2016.7.20 ： 可以无限链式绑定，比如：
+
+<pre><code>
+binder.Bind<Type>()
+    .To(Value)
+    .As(id)
+    .MultipleBind(
+        new List<Type>(){ typeArray[0], typeof(type2), ... }, 
+        new List<bindingType>(){ bindingType1, bindingType2, ... })
+    .To...
+
+</code></pre>
