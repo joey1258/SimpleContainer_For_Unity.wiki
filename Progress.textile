@@ -2,8 +2,11 @@ Update：
 
 ***
 
+2016.7.23： 完成 binding 类所有的单元测试
+
+***
+
 2016.7.21 ： 完成 binder 类的所有单元测试
-!http://ww4.sinaimg.cn/mw690/99f7e168gw1f61vnmi3qaj214m0gktbh.jpg!
 
 ***
 
