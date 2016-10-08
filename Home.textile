@@ -1,4 +1,4 @@
-## SimpleContainer —— c# 依赖注入容器框架 ToluaContainer 抽离 lua 部分的版本
+*SimpleContainer —— c# 依赖注入容器框架 ToluaContainer 抽离 lua 部分的版本*
 
 ***
 
@@ -6,22 +6,22 @@ ToluaContainer 是基于 adic （https://github.com/intentor/adic） 进行改�
 
 对比 adic 做了如下的修改：
 
-A.  修改了 binding 系统。
+*A.  修改了 binding 系统。*
 
 * 与 adic 的 BindingInfo、BindingFactory、IBindingConditionFactory 等“多段式” binding 不同，不再使用一个只储存字段、属性的 BindingInfo， 把各种方法分离到 BindingFactory、IBindingConditionFactory，而是将它们一体化（类似 strangeioc 的形式，但没有 SemiBinding）。
     
 * 添加了 MULTITON 类型的 binding————在 adic 中，每个 binding 只能有一个值（当然也可以把数组或者 list 装箱为 object，但对于本身就已经装箱为 object 的值组织为数组或者 list 之后再度装箱为 object未免太绕了一点），然后以类型作为 key 储存在 binder 中，当需要取用时对改类型的 binding 进行遍历，取出合适的。在一个 binding 需要多个值的场景下，如果想避免拆装箱，就需要为其绑定多个 binding 分别储存在 binder 中，而储存过多的 binding 对 binder 的拣选机制将造成负担，因此为其添加一种可以储存不用拆装箱就可以储存多个值的 binding。
 
-B.  添加 PrefabInfo 类，为加载 prefab 提供异步和携程方法。
+*B.  添加 PrefabInfo 类，为加载 prefab 提供异步和携程方法。*
 
-C.  添加 AssetBundleInfo 类，提供 AssetBundle 相关方法以及异步、携程方法。
+*C.  添加 AssetBundleInfo 类，提供 AssetBundle 相关方法以及异步、携程方法。*
 
 
 ***
 
-Quick start
+*Quick start*
 
-1. 在场景中创建（唯一的） ContextRoot (与 aidc 一样）
+*1. 在场景中创建（唯一的） ContextRoot (与 aidc 一样）*
 
 <pre><code>
 using UnityEngine;
@@ -44,11 +44,16 @@ namespace MyNamespace {
 
 ***
 
-2.在 SetupContainers() 方法中创建容器，并在容器中创建 binding。
+*2.在 SetupContainers() 方法中创建容器，并在容器中创建 binding。*
+
 * 与 adic 一样，绑定 binding 时需要注意顺序，如果类 A 需要被注入到类 B 中，那么类 A 应该先于类 B 创建到容器中。
+
 * 由于 adic 相对 strangeioc 储存 binding 的方式更简化（但效率也更高），采用的是遍历对比的方式，所以当一个容器内储存过多的 binding 时就会影响效率，因此可以创建尽可能多的容器来组织依赖关系。
+
 * 如果你有很多同类型的 binding 创建到一个容器内，也可以将 binding 创建成 MULTIPLE 类型，该类型的 binding 可以在不用装拆箱的情况下储存多个值。
+
 * 我也尝试过将 adic 和 strangeioc 对于 binding 的储存方式进行一定程度的结合，取其平衡点，使其在取值时不用再遍历对比以提高效率，但在测试时于 proflier 中的 ManagedHeap.UsedSize 明显升高，同时在使用的场景中实际上需要绑定很多 binding 的情况并不多，因此性价比并不高。
+
 <pre><code>public override void SetupContainers() {
     //创建容器
     this.AddContainer<InjectionContainer>()
@@ -59,3 +64,31 @@ namespace MyNamespace {
 
 ***
 
+*3. 将初始化代码写在 Init() 方法中来初始化场景*
+
+
+***
+
+*使用时与 adic 不同之处：*
+
+
+***
+
+*Bindings:*
+
+Binding： 相当于 BindingInfo + BindingFactory + SingleBindingConditionFactory/MultipleBindingConditionFactory。
+
+BindingType bindingType 属性: 相当于 adic BindingInfo 的 BindingInstance instanceType 属性， ADDRESS 相当于 Transient，SINGLETON 相当于 Singleton，FACTORY 相当于 Factory，MULTITON 为新加的类型，可以在不用装拆箱的情况下使用一个 binding 储存多个值。
+
+ConstraintType constraint 属性：约束 binding 是否可以储存多个值，SINGLE 为只能储存单个值，MULTIPLE 可以储存多个值。
+
+value 属性：只能储存一个值的 binding 返回它的值，可以储存多个值的 binding 返回它的所储存的第一个值。
+
+valueList 属性：以 IList 形式返回所有值
+
+
+***
+
+
+IBinding Bind<T>()：返回一个指定 type 属性的新 Binding 实例，BindingType 属性为 ADDRESS，值约束为 MULTIPLE
+<pre><code>container.Bind<SomeInterface>().To<ClassImplementation>();</code></pre>
