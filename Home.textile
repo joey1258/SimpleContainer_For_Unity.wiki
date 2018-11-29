@@ -1,8 +1,8 @@
-*SimpleContainer —— c# 依赖注入容器框架 ToluaContainer 抽离 lua 部分的版本*
+*SimpleContainer —— c# 依赖注入容器框架*
 
 ***
 
-ToluaContainer 是基于 adic （https://github.com/intentor/adic） 进行改造，再并结合 Tolua （https://github.com/topameng/tolua） 的版本，此版本是为不需要 lua 热更新的情况而提供的抽离 Tolua 的单纯 Container 版本，支持 Unity 5.3.x 及以上
+ToluaContainer 是基于 adic （https://github.com/intentor/adic） 进行改造，支持 Unity 5.3.x 及以上
 
 对比 adic 做了如下的修改：
 
@@ -147,18 +147,10 @@ IBinding To(object[] os)：将多个 object 添加到 binding 的 value 属性�
 
 IBinding ToPrefab:如果是 ADDRESS 类型，将 PrefabInfo 作为 binding 的值；否则将 PrefabInfo 的实例化结果作为 binding 的值，如果指定的类型不是 GameObject，将会为实例添加指定类型的实例。非 ADDRESS 类型的 binding 需要注意实例化的结果（也就是所储存的值）是否被销毁，因为这将导致空引用 ToPrefab 方法自身会进行一次实例化，单利类型直接在方法内实例化， ADDRESS类型通过 beforeDefaultInstantiate 委托在 ResolveBinding 方法中设置实例化结果。
 
-IBinding ToPrefabAsync：ToPrefab 的异步版本
-
-IBinding ToPrefabCoroutine：ToPrefab 的协程版本
-
 
 ***
 
 IBinding ToAssetBundleFromFile：绑定 AssetBundle 资源，将 AssetBundleInfo 作为 binding 的值.
-
-IBinding ToAssetBundleAsyncFromFile：ToAssetBundleFromFile 的异步版本
-
-IBinding ToAssetBundleCoroutineFromFile：ToAssetBundleFromFile 的协程版本
 
 IBinding ToAssetBundleFromNewWWW：通过新建 www 绑定 AssetBundle 资源，将 AssetBundleInfo 作为 binding 的值.
 
@@ -167,4 +159,4 @@ IBinding ToAssetBundleFromCacheOrDownload：通过 www.LoadFromCacheOrDownload �
 
 ***
 
-*更多可参考 adic 以及例子，使用视频将于近期推出*
+由于 UniRX 和 JobSystem 等更高效的线程、协程工具的推出，移除 adic 内部的 commad 和 event 功能，如需要使用相关功能，建议使用效率更高的 UniRX 扩展包（可于 assetstore 中免费下载）或 unity 原生的 JobSystem。
